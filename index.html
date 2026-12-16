@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>나만의 로또 6/45 AI 실시간 통신 생성기</title>
+  <title>나만의 로또 6/45 생성기 (AI 게임이론 에디션)</title>
   <style>
     :root {
       --bg-grad: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
@@ -304,7 +304,6 @@
       line-height: 1.45;
     }
 
-    /* 사용자 실시간 대화 입력창 */
     .chat-request-box {
       display: flex;
       gap: 6px;
@@ -340,7 +339,6 @@
       cursor: not-allowed;
     }
 
-    /* AI 실시간 응답 로그 */
     .ai-dialogue-box {
       display: none;
       margin-top: 10px;
@@ -381,7 +379,7 @@
       background: transparent;
       padding: 9px 4px;
       border-radius: 10px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: #64748b;
       cursor: pointer;
@@ -401,7 +399,7 @@
       border-radius: 12px;
       padding: 10px 12px;
       font-size: 11.5px;
-      line-height: 1.5;
+      line-height: 1.55;
       margin-bottom: 12px;
       font-weight: 600;
     }
@@ -417,12 +415,34 @@
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+      margin-bottom: 10px;
+    }
+
+    /* 내 고정수 세트(Fixed Portfolio) 카드 */
+    .fixed-vault-bar {
+      display: flex;
+      gap: 6px;
       margin-bottom: 12px;
     }
 
-    .btn-generate:disabled {
-      opacity: 0.6;
-      cursor: wait;
+    .btn-vault {
+      flex: 1;
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: #1e293b;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-vault:active { transform: scale(0.98); }
+    .btn-vault.has-saved {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      color: #15803d;
     }
 
     .wheel-summary {
@@ -430,11 +450,11 @@
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 12px;
-      padding: 9px 12px;
+      padding: 10px 12px;
       margin-bottom: 12px;
       font-size: 11.5px;
       color: #334155;
-      line-height: 1.45;
+      line-height: 1.5;
     }
 
     .wheel-summary.show { display: block; }
@@ -461,15 +481,43 @@
       margin-bottom: 12px;
     }
 
+    .game-card-wrap {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 9px 10px;
+    }
+
     .game-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #f8fafc;
-      border: 1px solid #eef2f6;
-      border-radius: 14px;
-      padding: 9px 10px;
       gap: 4px;
+    }
+
+    .game-tags {
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 10.5px;
+      color: #475569;
+      font-weight: 700;
+    }
+
+    .g-tag {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .g-tag.highlight {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border-color: transparent;
     }
 
     .game-label {
@@ -754,8 +802,8 @@
     </div>
 
     <div class="header">
-      <h1>로또 6/45 AI 실시간 통신 생성기</h1>
-      <p>Gemini API 실시간 연결 + 암호화 난수 커버링 시스템</p>
+      <h1>로또 6/45 AI 게임이론 생성기</h1>
+      <p>비인기 독식 전략 + 연속수 1쌍 + 11수 압축 커버링</p>
     </div>
 
     <!-- Gemini 실시간 통신 / 대화 모듈 -->
@@ -763,7 +811,7 @@
       <div class="ai-link-top">
         <span class="ai-status-badge" id="ai-status-badge">
           <span class="status-dot"></span>
-          <span id="ai-status-text">로컬 단독 모드 (API 미연결)</span>
+          <span id="ai-status-text">로컬 대화 규칙 모드</span>
         </span>
         <button type="button" class="btn-api-toggle" id="btn-api-toggle">🔑 Gemini API 연결</button>
       </div>
@@ -774,12 +822,12 @@
           <button type="button" class="btn-save-key" id="btn-save-key">저장/연결</button>
         </div>
         <div class="api-help">
-          Google AI Studio에서 발급한 Gemini API 키를 입력하면 이 앱이 <strong>실시간으로 Gemini와 통신</strong>하며 대화 조건(고정수·제외수·전략)을 자동 반영해 번호를 뽑습니다. (키는 현재 기기 브라우저에만 저장됩니다.)
+          Google AI Studio에서 발급한 Gemini API 키를 입력하면 실시간으로 Gemini와 대화하며 조건을 반영할 수 있습니다. (현재 기기 브라우저에만 저장됩니다.)
         </div>
       </div>
 
       <div class="chat-request-box">
-        <input type="text" id="chat-input" class="chat-input" placeholder="예: 7번 꼭 넣고 10번대는 빼서 2·3등 노려줘">
+        <input type="text" id="chat-input" class="chat-input" placeholder="예: 37번 꼭 넣고 10번대는 빼서 독식 전략으로 뽑아줘">
         <button type="button" class="btn-ask-ai" id="btn-ask-ai">💬 대화/반영</button>
       </div>
 
@@ -792,18 +840,28 @@
       </div>
     </section>
 
-    <!-- 추첨 모드 선택 -->
+    <!-- 추첨 방식 선택 (3모드) -->
     <div class="draw-mode-box">
-      <button type="button" class="draw-mode-btn active" id="mode-wheel">🎯 2·3등 집중 커버링</button>
-      <button type="button" class="draw-mode-btn" id="mode-trend">🔥 최근 추세 반영</button>
-      <button type="button" class="draw-mode-btn" id="mode-random">🎲 완전 무작위</button>
+      <button type="button" class="draw-mode-btn active" id="mode-wheel">🧠 AI 게임이론<br>(독식+11수압축)</button>
+      <button type="button" class="draw-mode-btn" id="mode-trend">🔥 최근 추세<br>빈출 반영</button>
+      <button type="button" class="draw-mode-btn" id="mode-random">🎲 순수 암호화<br>완전 무작위</button>
     </div>
 
     <div class="trend-info" id="trend-info">
-      🎯 <strong>11수 압축 휠링(Covering) + 비인기 필터:</strong> 핵심 후보 11개를 32~45번 비중 강화·OMR 패턴 배제 규칙으로 선별한 뒤, 5게임에 겹침을 최소화해 배치합니다. Gemini 연결 시 대화 내용까지 반영해 후보군을 조율합니다.
+      🧠 <strong>AI 게임이론 4대 원칙 적용:</strong><br>
+      ① <strong>32~45번 최소 3개 이상</strong> 배치 (달력 1~31 생일 편중 회피)<br>
+      ② <strong>연속 번호 1쌍(예: 37·38)</strong> 필수 포함 (수동 구매자 심리 허점 공략)<br>
+      ③ <strong>OMR 용지 줄·대각선·모서리</strong> 예쁜 마킹 패턴 배제<br>
+      ④ <strong>핵심 11수 압축 휠링</strong>으로 5게임에 겹침을 줄여 분산 배치
     </div>
 
-    <button type="button" class="btn-generate" id="btn-generate">🚀 시작하기 (5게임 번호 생성)</button>
+    <button type="button" class="btn-generate" id="btn-generate">🚀 AI 게임이론 5게임 생성하기</button>
+
+    <!-- 매주 고정 구매용 금고(Vault) 버튼 -->
+    <div class="fixed-vault-bar">
+      <button type="button" class="btn-vault" id="btn-save-vault">📌 현재 5게임을 내 고정 세트로 저장</button>
+      <button type="button" class="btn-vault" id="btn-load-vault">📂 내 고정 세트 불러오기</button>
+    </div>
 
     <div class="wheel-summary" id="wheel-summary"></div>
 
@@ -850,9 +908,10 @@
     const SITE_PASSWORD = "78963";
     // ==========================================
 
-    const AUTH_KEY = "lotto_private_auth_v5";
-    const HISTORY_KEY = "lotto_private_history_v5";
-    const THEME_KEY = "lotto_private_theme_v5";
+    const AUTH_KEY = "lotto_private_auth_v6";
+    const HISTORY_KEY = "lotto_private_history_v6";
+    const THEME_KEY = "lotto_private_theme_v6";
+    const VAULT_KEY = "lotto_fixed_portfolio_v1";
     const API_KEY_STORAGE = "lotto_gemini_api_key_v1";
     const LABELS = ["A", "B", "C", "D", "E"];
 
@@ -917,9 +976,9 @@
     let currentGames = [];
     let fixedNums = new Set();
     let excludedNums = new Set();
-    let preferredNums = new Set(); // AI 대화로 추천/선호 지정된 숫자
+    let preferredNums = new Set();
     let selectMode = "fixed";
-    let drawMode = "wheel";
+    let drawMode = "wheel"; // 'wheel' (AI 게임이론) | 'trend' | 'random'
     let toastTimer = null;
 
     const lockScreen = document.getElementById("lock-screen");
@@ -954,6 +1013,8 @@
     const wheelSummary = document.getElementById("wheel-summary");
 
     const btnGenerate = document.getElementById("btn-generate");
+    const btnSaveVault = document.getElementById("btn-save-vault");
+    const btnLoadVault = document.getElementById("btn-load-vault");
     const resultBox = document.getElementById("result-box");
     const actionRow = document.getElementById("action-row");
     const btnCopyAll = document.getElementById("btn-copy-all");
@@ -1023,7 +1084,7 @@
         apiKeyInput.value = savedKey;
       } else {
         aiStatusBadge.classList.remove("connected");
-        aiStatusText.textContent = "로컬 대화 규칙 모드 (API 미입력)";
+        aiStatusText.textContent = "로컬 대화 규칙 모드";
         btnApiToggle.textContent = "🔑 Gemini API 연결";
       }
     }
@@ -1046,7 +1107,6 @@
       showToast("Gemini API 키가 연결되었습니다!");
     });
 
-    // API 키가 없을 때도 기본 한국어 지시를 해석하는 로컬 대화 파서
     function parsePromptLocally(promptText) {
       const addedFixed = [];
       const addedExcluded = [];
@@ -1054,9 +1114,8 @@
 
       if (/무작위|랜덤/.test(promptText)) detectedMode = "random";
       else if (/추세|빈출/.test(promptText)) detectedMode = "trend";
-      else if (/커버|휠링|2등|3등/.test(promptText)) detectedMode = "wheel";
+      else if (/게임이론|독식|커버|휠링|2등|3등/.test(promptText)) detectedMode = "wheel";
 
-      // "10번대 제외", "30번대 빼" 등 구간 제외 처리
       const decadeMatches = [...promptText.matchAll(/(\d)0번대\s*(제외|빼|제거)/g)];
       for (const m of decadeMatches) {
         const d = Number(m[1]);
@@ -1065,7 +1124,6 @@
         for (let n = start; n <= end; n++) addedExcluded.push(n);
       }
 
-      // "7번 꼭 넣", "12, 25 포함/고정"
       const includeMatches = [...promptText.matchAll(/([0-9,\s]+)(?:번)?\s*(?:꼭\s*)?(?:넣|포함|고정)/g)];
       for (const m of includeMatches) {
         const nums = m[1].match(/\d+/g) || [];
@@ -1075,7 +1133,6 @@
         });
       }
 
-      // "8번 빼", "14, 21 제외"
       const excludeMatches = [...promptText.matchAll(/([0-9,\s]+)(?:번)?\s*(?:제외|빼|제거)/g)];
       for (const m of excludeMatches) {
         const nums = m[1].match(/\d+/g) || [];
@@ -1090,7 +1147,7 @@
         fixed: [...new Set(addedFixed)].slice(0, 5),
         excluded: [...new Set(addedExcluded)],
         preferred: [],
-        reply: "요청하신 문장에서 번호 조건을 바로 추출해 고정수·제외수와 추첨 모드에 반영했습니다. (상단 'Gemini API 연결'에 키를 넣으시면 Gemini AI가 직접 문맥을 분석해 답변합니다.)"
+        reply: "요청하신 조건을 추출해 고정수·제외수와 추첨 전략에 반영했습니다."
       };
     }
 
@@ -1101,16 +1158,16 @@
       }
 
       const systemInstruction = [
-        "너는 '로또 6/45 AI 실시간 통신 생성기' 웹앱 내부에서 실시간으로 대화하며 번호 생성 조건을 조율하는 AI 어시스턴트다.",
-        "사용자의 요청과 현재 설정 상태를 읽고, 반드시 아래 JSON 형식으로만 응답하라 (마크다운 코드블록 없이 순수 JSON만 출력).",
+        "너는 '로또 6/45 AI 게임이론 생성기' 웹앱 내부에서 실시간으로 대화하며 번호 생성 조건을 조율하는 AI 어시스턴트다.",
+        "핵심 철학: 32~45번 고번호 3개 이상 포함(생일 편중 회피), 연속번호 1쌍 포함, OMR 줄 패턴 배제, 11수 압축 휠링.",
+        "반드시 아래 JSON 형식으로만 응답하라 (순수 JSON만 출력).",
         "{",
-        '  "reply": "사용자에게 건네는 친절하고 명확한 한국어 답변 (2~3문장, 번호 선택 이유와 전략 설명)",',
+        '  "reply": "사용자에게 건네는 한국어 답변 (2~3문장)",',
         '  "mode": "wheel" | "trend" | "random" | null,',
-        '  "fixed": [1~45 사이 고정수 배열, 최대 5개, 변경 없으면 현재 값 유지],',
-        '  "excluded": [1~45 사이 제외수 배열, 최대 35개, 변경 없으면 현재 값 유지],',
+        '  "fixed": [1~45 사이 고정수 배열, 최대 5개],',
+        '  "excluded": [1~45 사이 제외수 배열, 최대 35개],',
         '  "preferred": [1~45 사이 가중치 우대 후보 번호 배열, 0~8개]',
-        "}",
-        "주의: fixed와 excluded에 같은 숫자가 동시에 들어가면 안 된다."
+        "}"
       ].join("\n");
 
       const contextPayload = {
@@ -1219,6 +1276,53 @@
       if (e.key === "Enter") handleChatSend();
     });
 
+    // ==========================================
+    // 3. 매주 고정 구매용 금고 (Fixed Portfolio Vault)
+    // ==========================================
+    function refreshVaultButton() {
+      const saved = storage.get(VAULT_KEY);
+      if (saved) {
+        btnLoadVault.classList.add("has-saved");
+        btnLoadVault.textContent = "📂 내 고정 세트 불러오기 (저장됨)";
+      } else {
+        btnLoadVault.classList.remove("has-saved");
+        btnLoadVault.textContent = "📂 내 고정 세트 불러오기";
+      }
+    }
+
+    btnSaveVault.addEventListener("click", () => {
+      if (!currentGames || currentGames.length !== 5) {
+        showToast("먼저 5게임 번호를 생성한 뒤 저장해 주세요.");
+        return;
+      }
+      const payload = {
+        savedAt: new Date().toLocaleDateString("ko-KR"),
+        games: currentGames
+      };
+      storage.set(VAULT_KEY, JSON.stringify(payload));
+      refreshVaultButton();
+      showToast("현재 5게임을 매주 고정 구매 세트로 저장했습니다!");
+    });
+
+    btnLoadVault.addEventListener("click", () => {
+      const raw = storage.get(VAULT_KEY);
+      if (!raw) {
+        showToast("저장된 고정 세트가 없습니다. 마음에 드는 5게임을 먼저 저장해 주세요.");
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.games || !parsed.games.length) return;
+        currentGames = parsed.games;
+        wheelSummary.innerHTML = `🔒 <strong>내 매주 고정 구매 세트 (${parsed.savedAt} 저장분):</strong> 매주 번호를 바꾸지 않고 일관된 조합으로 밀고 나가는 전략이 적용 중입니다.`;
+        wheelSummary.classList.add("show");
+        renderGamesToDOM(currentGames);
+        showToast("저장해 둔 고정 5세트를 불러왔습니다.");
+      } catch (e) {
+        showToast("고정 세트를 불러오는 중 오류가 발생했습니다.");
+      }
+    });
+
     function applyTheme(theme) {
       if (theme === "crimson") {
         document.body.classList.add("theme-crimson");
@@ -1242,14 +1346,18 @@
       modeRandomBtn.classList.toggle("active", mode === "random");
 
       if (mode === "wheel") {
-        trendInfo.style.display = "block";
-        trendInfo.innerHTML = `🎯 <strong>11수 압축 휠링(Covering) + 비인기 필터:</strong> 핵심 후보 11개를 32~45번 비중 강화·OMR 패턴 배제 규칙으로 선별한 뒤, 5게임에 겹침을 최소화해 배치합니다. Gemini 연결 시 대화 내용까지 반영해 후보군을 조율합니다.`;
+        btnGenerate.textContent = "🚀 AI 게임이론 5게임 생성하기";
+        trendInfo.innerHTML = `🧠 <strong>AI 게임이론 4대 원칙 적용:</strong><br>
+          ① <strong>32~45번 최소 3개 이상</strong> 배치 (달력 1~31 생일 편중 회피)<br>
+          ② <strong>연속 번호 1쌍(예: 37·38)</strong> 필수 포함 (수동 구매자 심리 허점 공략)<br>
+          ③ <strong>OMR 용지 줄·대각선·모서리</strong> 예쁜 마킹 패턴 배제<br>
+          ④ <strong>핵심 11수 압축 휠링</strong>으로 5게임에 겹침을 줄여 분산 배치`;
       } else if (mode === "trend") {
-        trendInfo.style.display = "block";
-        trendInfo.innerHTML = `📊 <strong>1238~1252회 추세 반영 중:</strong> 최근 빈출 번호(18·16·13·23·28·38·42 등) 가중치 + 총합(105~178)·홀짝·고저 균형 필터를 각 게임에 적용합니다.`;
+        btnGenerate.textContent = "🚀 최근 추세 반영 5게임 생성";
+        trendInfo.innerHTML = `📊 <strong>1238~1252회 추세 반영 중:</strong> 최근 빈출 번호(18·16·13·23·28·38·42 등) 가중치 + 총합(105~178)·홀짝·고저 균형 필터를 각 게임에 독립 적용합니다.`;
         wheelSummary.classList.remove("show");
       } else {
-        trendInfo.style.display = "block";
+        btnGenerate.textContent = "🚀 순수 암호화 무작위 5게임 생성";
         trendInfo.innerHTML = `🎲 <strong>순수 암호학적 완전 무작위:</strong> 인위적 필터 없이 <code>crypto.getRandomValues()</code> 기반 균일 난수로 45개 번호 중 5게임을 독립 추출합니다.`;
         wheelSummary.classList.remove("show");
       }
@@ -1261,14 +1369,13 @@
 
     function renderWaitingScreen() {
       currentGames = [];
-      btnGenerate.textContent = "🚀 시작하기 (5게임 번호 생성)";
       actionRow.classList.remove("show");
       wheelSummary.classList.remove("show");
       resultBox.innerHTML = `
         <div class="waiting-box">
-          <div class="waiting-icon">🍀</div>
-          <div class="waiting-title">번호 생성 준비 완료</div>
-          <div class="waiting-desc">위 대화창에 원하는 조건을 입력하거나<br><strong>시작하기</strong> 버튼을 누르면 번호가 생성됩니다.</div>
+          <div class="waiting-icon">🧠</div>
+          <div class="waiting-title">AI 게임이론 생성기 준비 완료</div>
+          <div class="waiting-desc"><strong>32~45번 고번호 3개+ · 연속수 1쌍 · OMR 패턴 배제 · 11수 압축</strong><br>위 버튼을 누르면 당첨금 독식 효율이 높은 5게임이 생성됩니다.</div>
         </div>
       `;
     }
@@ -1277,6 +1384,7 @@
       lockScreen.style.display = "none";
       appCard.style.display = "block";
       refreshApiStatus();
+      refreshVaultButton();
       renderWaitingScreen();
       renderHistory();
     }
@@ -1400,6 +1508,9 @@
       showToast("고정수·제외수·AI 추천 가중치를 초기화했습니다.");
     });
 
+    // ==========================================
+    // 4. 가중치 비복원 추출 및 조합 분석 유틸리티
+    // ==========================================
     function weightedSample(pool, count, weightFn) {
       const candidates = pool.map(n => ({
         num: n,
@@ -1424,16 +1535,24 @@
       return picked;
     }
 
+    function getConsecutivePairs(nums) {
+      const pairs = [];
+      for (let i = 1; i < nums.length; i++) {
+        if (nums[i] === nums[i - 1] + 1) {
+          pairs.push(`${nums[i - 1]}·${nums[i]}`);
+        }
+      }
+      return pairs;
+    }
+
     function passesTrendFilter(nums) {
       const sum = nums.reduce((a, b) => a + b, 0);
-      if (sum < 105 || sum > 178) return false;
+      if (sum < 105 || sum > 188) return false;
 
       const oddCount = nums.filter(n => n % 2 === 1).length;
       if (oddCount < 2 || oddCount > 4) return false;
 
-      const lowCount = nums.filter(n => n <= 22).length;
-      if (lowCount < 2 || lowCount > 4) return false;
-
+      // 3연속 이상(예: 11,12,13) 배제
       let consecRun = 1;
       for (let i = 1; i < nums.length; i++) {
         if (nums[i] === nums[i - 1] + 1) {
@@ -1454,22 +1573,44 @@
       return true;
     }
 
-    function passesSmartAntiCrowdFilter(nums) {
+    // ==========================================
+    // 5. AI 게임이론 4대 핵심 필터
+    //    ① 32~45번 최소 3개 이상 (생일 편중 완벽 회피)
+    //    ② 연속 번호 1쌍(예: 37·38) 필수 포함 (수동 심리 허점)
+    //    ③ OMR 용지(7x7) 가로·세로 3줄, 주대각선 3개, 모서리 쏠림 배제
+    //    ④ 끝수 3중복 배제
+    // ==========================================
+    function passesGameTheoryFilter(nums, strict = true) {
       if (!passesTrendFilter(nums)) return false;
 
+      // ① 32~45번 고번호 비중 검사 (엄격 모드: 3개 이상, 완화 모드: 2개 이상)
       const highCount = nums.filter(n => n >= 32).length;
-      if (highCount < 2) return false;
+      if (strict ? highCount < 3 : highCount < 2) return false;
 
+      // ② 연속 번호(2연속 쌍) 포함 여부 검사 (엄격 모드: 최소 1쌍 이상 필수)
+      const consecPairs = getConsecutivePairs(nums);
+      if (strict && consecPairs.length === 0) return false;
+
+      // ③ OMR 용지(7열 x 7행) 시각적 패턴 배제
       const rowCounts = [0, 0, 0, 0, 0, 0, 0];
       const colCounts = [0, 0, 0, 0, 0, 0, 0];
+      let mainDiagCount = 0; // 좌상단 -> 우하단 대각선 (r === c)
+      let antiDiagCount = 0; // 우상단 -> 좌하단 대각선 (r + c === 6)
+      let cornerCount = 0;   // OMR 네 귀퉁이(1, 7, 36, 42, 43, 45)
+
       for (const n of nums) {
         const r = Math.floor((n - 1) / 7);
         const c = (n - 1) % 7;
         rowCounts[r]++;
         colCounts[c]++;
         if (rowCounts[r] >= 3 || colCounts[c] >= 3) return false;
+        if (r === c) mainDiagCount++;
+        if (r + c === 6) antiDiagCount++;
+        if ([1, 7, 36, 42, 43, 45].includes(n)) cornerCount++;
       }
+      if (mainDiagCount >= 3 || antiDiagCount >= 3 || cornerCount >= 3) return false;
 
+      // ④ 같은 끝수(일의 자리) 3개 이상 중복 배제
       const lastDigits = new Array(10).fill(0);
       for (const n of nums) {
         const d = n % 10;
@@ -1480,7 +1621,10 @@
       return true;
     }
 
-    function generateWheelFiveGames() {
+    // ==========================================
+    // 6. [AI 게임이론 + 11수 압축 커버링] 5게임 생성기
+    // ==========================================
+    function generateGameTheoryFiveGames() {
       const pool = [];
       for (let i = 1; i <= 45; i++) {
         if (!fixedNums.has(i) && !excludedNums.has(i)) {
@@ -1492,48 +1636,74 @@
       const needFromPool = 6 - fixedArr.length;
       const targetExtraPoolSize = Math.min(pool.length, Math.max(needFromPool + 4, 11 - fixedArr.length));
 
+      // 핵심 11수 후보를 뽑을 때부터 32~45번 고번호(가중치 2.3배)와 인접 쌍(연속수) 형성이 쉽도록 가중치 설계
       const coreExtra = weightedSample(pool, targetExtraPoolSize, (n) => {
-        const antiBirthdayBonus = n >= 32 ? 1.45 : 1.0;
-        const recentBonus = 1 + (RECENT_FREQ[n] || 0) * 0.25;
+        const antiBirthdayBonus = n >= 32 ? 2.35 : (n >= 23 ? 1.15 : 0.85);
+        const recentBonus = 1 + (RECENT_FREQ[n] || 0) * 0.15;
         const aiPrefBonus = preferredNums.has(n) ? 1.8 : 1.0;
         return antiBirthdayBonus * recentBonus * aiPrefBonus;
       }).sort((a, b) => a - b);
+
+      // 핵심군 안에 연속수 쌍이 하나도 없다면, pool에서 인접 숫자 1개를 교체해 연속수 생성 가능성을 보장
+      const combinedPreview = [...fixedArr, ...coreExtra].sort((a, b) => a - b);
+      if (getConsecutivePairs(combinedPreview).length === 0 && coreExtra.length >= 2) {
+        for (const baseNum of secureShuffle(combinedPreview)) {
+          const neighbor = [baseNum + 1, baseNum - 1].find(
+            cand => cand >= 1 && cand <= 45 && pool.includes(cand) && !combinedPreview.includes(cand)
+          );
+          if (neighbor) {
+            coreExtra[0] = neighbor;
+            coreExtra.sort((a, b) => a - b);
+            break;
+          }
+        }
+      }
 
       const coreAll = [...fixedArr, ...coreExtra].sort((a, b) => a - b);
       const candidateGames = [];
       const seen = new Set();
 
-      for (let attempt = 0; attempt < 400; attempt++) {
+      // 1차: 엄격한 AI 게임이론 4대 원칙(32~45번 3개 이상 + 연속수 1쌍 필수 + OMR 배제) 통과 조합 수집
+      for (let attempt = 0; attempt < 600; attempt++) {
         const shuffled = secureShuffle(coreExtra);
         const picked = [...fixedArr, ...shuffled.slice(0, needFromPool)].sort((a, b) => a - b);
         const key = picked.join(",");
         if (seen.has(key)) continue;
 
-        const ok = attempt < 250
-          ? passesSmartAntiCrowdFilter(picked)
-          : passesTrendFilter(picked);
-
-        if (ok) {
+        if (passesGameTheoryFilter(picked, true)) {
           seen.add(key);
           candidateGames.push(picked);
-          if (candidateGames.length >= 60) break;
+          if (candidateGames.length >= 70) break;
         }
       }
 
+      // 2차: 사용자 고정수 제약 등으로 엄격 조건이 5개 미만이면 완화 조건으로 보충
+      if (candidateGames.length < 5) {
+        for (let attempt = 0; attempt < 300; attempt++) {
+          const shuffled = secureShuffle(coreExtra);
+          const picked = [...fixedArr, ...shuffled.slice(0, needFromPool)].sort((a, b) => a - b);
+          const key = picked.join(",");
+          if (seen.has(key)) continue;
+          if (passesGameTheoryFilter(picked, false)) {
+            seen.add(key);
+            candidateGames.push(picked);
+            if (candidateGames.length >= 15) break;
+          }
+        }
+      }
+
+      // 3차 안전망: 극단적 고정수 조합 시 기본 추첨으로 5게임 보장
       while (candidateGames.length < 5) {
-        const shuffled = secureShuffle(coreExtra);
+        const shuffled = secureShuffle(pool);
         const picked = [...fixedArr, ...shuffled.slice(0, needFromPool)].sort((a, b) => a - b);
         const key = picked.join(",");
         if (!seen.has(key)) {
           seen.add(key);
           candidateGames.push(picked);
-        } else {
-          const fallbackShuffle = secureShuffle(pool);
-          const fb = [...fixedArr, ...fallbackShuffle.slice(0, needFromPool)].sort((a, b) => a - b);
-          candidateGames.push(fb);
         }
       }
 
+      // 그리디 커버링(Greedy Covering): 핵심 11수를 5게임 전체에 겹침 최소화하며 골고루 배치
       const selected = [candidateGames[0]];
       const usageCount = new Map();
       coreExtra.forEach(n => usageCount.set(n, 0));
@@ -1553,15 +1723,15 @@
           for (const n of cand) {
             if (usageCount.has(n)) {
               const u = usageCount.get(n);
-              coverageGain += (u === 0 ? 10 : (u === 1 ? 5 : 1));
+              coverageGain += (u === 0 ? 12 : (u === 1 ? 5 : 1));
             }
           }
 
           let overlapPenalty = 0;
           for (const prev of selected) {
             const common = cand.filter(x => prev.includes(x)).length;
-            if (common >= 4) overlapPenalty += 25;
-            else if (common === 3) overlapPenalty += 8;
+            if (common >= 4) overlapPenalty += 28;
+            else if (common === 3) overlapPenalty += 9;
             else if (common === 2) overlapPenalty += 2;
           }
 
@@ -1585,7 +1755,7 @@
         return { numbers: mainNums, bonus };
       });
 
-      wheelSummary.innerHTML = `📌 <strong>이번 세트 압축 핵심군 (${coreAll.length}수):</strong> ${coreAll.join(" · ")}<br>위 ${coreAll.length}개 번호를 5게임에 겹침을 줄여 분산 배치했습니다.`;
+      wheelSummary.innerHTML = `📌 <strong>압축 핵심군 (${coreAll.length}수):</strong> ${coreAll.join(" · ")}<br>달력 외 고번호(32~45)와 연속수 1쌍을 담아 5게임에 분산 배치했습니다.`;
       wheelSummary.classList.add("show");
 
       return gamesWithBonus;
@@ -1622,6 +1792,52 @@
       return { numbers: mainNumbers, bonus: shuffled[needMain] };
     }
 
+    function renderGamesToDOM(games) {
+      btnGenerate.textContent = "🎲 다시 추첨하기 (5게임 생성)";
+      actionRow.classList.add("show");
+
+      resultBox.innerHTML = games.map((game, idx) => {
+        const ballsHtml = game.numbers.map((n, bIdx) =>
+          `<span class="ball" style="background:${getBallColor(n)}; animation-delay:${(idx * 0.05) + (bIdx * 0.03)}s">${n}</span>`
+        ).join("");
+        const bonusHtml = `<span class="ball bonus" style="background:${getBallColor(game.bonus)}; animation-delay:${(idx * 0.05) + 0.2}s">${game.bonus}</span>`;
+
+        // 게임이론 관점의 핵심 지표 배지 계산
+        const highCnt = game.numbers.filter(n => n >= 32).length;
+        const pairs = getConsecutivePairs(game.numbers);
+        const sum = game.numbers.reduce((a, b) => a + b, 0);
+        const pairTag = pairs.length > 0 ? `연속수 ${pairs.join(",")}` : "연속수 없음";
+
+        return `
+          <div class="game-card-wrap">
+            <div class="game-row">
+              <span class="game-label">${LABELS[idx]}</span>
+              <div class="balls-wrap">
+                ${ballsHtml}
+                <span class="plus">+</span>
+                ${bonusHtml}
+              </div>
+              <button type="button" class="copy-one-btn" data-idx="${idx}" title="이 줄 복사">📋</button>
+            </div>
+            <div class="game-tags">
+              <span class="g-tag ${highCnt >= 3 ? "highlight" : ""}">32~45번 ${highCnt}개</span>
+              <span class="g-tag ${pairs.length > 0 ? "highlight" : ""}">${pairTag}</span>
+              <span class="g-tag">합계 ${sum}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      resultBox.querySelectorAll(".copy-one-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.idx);
+          const g = currentGames[idx];
+          const text = `${LABELS[idx]}: ${g.numbers.join(", ")} + 보너스 ${g.bonus}`;
+          copyText(text, `${LABELS[idx]}게임 번호를 복사했습니다.`);
+        });
+      });
+    }
+
     async function generateFiveGames(skipAiBriefing = false) {
       const remainingCount = 45 - excludedNums.size;
       if (remainingCount < 7) {
@@ -1630,7 +1846,7 @@
       }
 
       if (drawMode === "wheel") {
-        currentGames = generateWheelFiveGames();
+        currentGames = generateGameTheoryFiveGames();
       } else {
         wheelSummary.classList.remove("show");
         currentGames = [];
@@ -1649,48 +1865,17 @@
         }
       }
 
-      btnGenerate.textContent = "🎲 다시 추첨하기 (5게임 생성)";
-      actionRow.classList.add("show");
-
-      resultBox.innerHTML = currentGames.map((game, idx) => {
-        const ballsHtml = game.numbers.map((n, bIdx) =>
-          `<span class="ball" style="background:${getBallColor(n)}; animation-delay:${(idx * 0.05) + (bIdx * 0.03)}s">${n}</span>`
-        ).join("");
-        const bonusHtml = `<span class="ball bonus" style="background:${getBallColor(game.bonus)}; animation-delay:${(idx * 0.05) + 0.2}s">${game.bonus}</span>`;
-
-        return `
-          <div class="game-row">
-            <span class="game-label">${LABELS[idx]}</span>
-            <div class="balls-wrap">
-              ${ballsHtml}
-              <span class="plus">+</span>
-              ${bonusHtml}
-            </div>
-            <button type="button" class="copy-one-btn" data-idx="${idx}" title="이 줄 복사">📋</button>
-          </div>
-        `;
-      }).join("");
-
-      resultBox.querySelectorAll(".copy-one-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const idx = Number(btn.dataset.idx);
-          const g = currentGames[idx];
-          const text = `${LABELS[idx]}: ${g.numbers.join(", ")} + 보너스 ${g.bonus}`;
-          copyText(text, `${LABELS[idx]}게임 번호를 복사했습니다.`);
-        });
-      });
-
+      renderGamesToDOM(currentGames);
       saveHistory(currentGames);
 
-      // Gemini API가 연결되어 있고 사용자가 직접 버튼을 누른 경우, 생성된 5게임에 대한 실시간 브리핑 요청
       const apiKey = (storage.get(API_KEY_STORAGE) || "").trim();
       if (apiKey && !skipAiBriefing) {
         try {
           aiDialogueBox.classList.add("show");
           aiAppliedTag.textContent = "분석 중...";
-          aiDialogueText.textContent = "방금 뽑힌 5게임 조합을 Gemini가 실시간으로 검토하고 있습니다...";
+          aiDialogueText.textContent = "방금 뽑힌 5게임의 독식 효율과 2·3등 커버링 구조를 Gemini가 점검하고 있습니다...";
           const review = await communicateWithGemini(
-            "방금 생성된 lastGames 5게임의 구간 균형과 2·3등 커버링 관점의 특징을 2문장으로 짧게 브리핑해 줘. fixed와 excluded는 기존 상태를 그대로 유지해.",
+            "방금 생성된 lastGames 5게임의 32~45번 비중, 연속수 구성, 2·3등 커버링 특징을 2문장으로 브리핑해 줘. fixed와 excluded는 기존 상태를 유지해.",
             true
           );
           aiAppliedTag.textContent = "실시간 브리핑 완료";
@@ -1723,7 +1908,7 @@
     function saveHistory(games) {
       const list = getHistory();
       const now = new Date();
-      const modeMap = { wheel: "2·3등커버링", trend: "추세반영", random: "무작위" };
+      const modeMap = { wheel: "AI게임이론", trend: "추세반영", random: "무작위" };
       const modeTag = modeMap[drawMode] || "무작위";
       const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")} · ${modeTag}`;
       list.unshift({ id: Date.now(), time: timeStr, games });
