@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>나만의 로또 6/45 생성기 (스마트 커버링 에디션)</title>
+  <title>나만의 로또 6/45 AI 실시간 통신 생성기</title>
   <style>
     :root {
       --bg-grad: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
@@ -73,10 +73,7 @@
     .lock-card h2 { font-size: 20px; margin-bottom: 6px; }
     .lock-card p { font-size: 13px; color: #64748b; margin-bottom: 22px; }
 
-    .pw-wrap {
-      position: relative;
-      margin-bottom: 12px;
-    }
+    .pw-wrap { position: relative; margin-bottom: 12px; }
 
     .pw-input {
       width: 100%;
@@ -129,10 +126,7 @@
       font-size: 16px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.1s, background 0.2s;
     }
-
-    .btn-unlock:active { transform: scale(0.98); }
 
     .error-msg {
       color: #ef4444;
@@ -154,7 +148,7 @@
     .app-card {
       background: rgba(255, 255, 255, 0.97);
       width: 100%;
-      max-width: 480px;
+      max-width: 500px;
       border-radius: 24px;
       padding: 20px 16px 24px;
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
@@ -209,6 +203,168 @@
     .header h1 { font-size: 21px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
     .header p { font-size: 12.5px; color: #64748b; }
 
+    /* AI 실시간 통신 패널 */
+    .ai-link-panel {
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .ai-link-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .ai-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .ai-status-badge.connected {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .ai-status-badge.connected .status-dot {
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+    }
+
+    .btn-api-toggle {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .api-key-box {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    .api-key-box.open { display: block; }
+
+    .api-key-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .api-key-input {
+      flex: 1;
+      padding: 9px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .api-key-input:focus { border-color: var(--primary); }
+
+    .btn-save-key {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .api-help {
+      font-size: 11px;
+      color: #64748b;
+      line-height: 1.45;
+    }
+
+    /* 사용자 실시간 대화 입력창 */
+    .chat-request-box {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 13px;
+      background: #fff;
+      outline: none;
+    }
+
+    .chat-input:focus { border-color: var(--primary); }
+
+    .btn-ask-ai {
+      border: none;
+      background: #0f172a;
+      color: #fff;
+      border-radius: 12px;
+      padding: 0 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-ask-ai:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* AI 실시간 응답 로그 */
+    .ai-dialogue-box {
+      display: none;
+      margin-top: 10px;
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #1e293b;
+    }
+
+    .ai-dialogue-box.show { display: block; }
+
+    .ai-dialogue-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
     /* 추첨 방식 선택 (3모드) */
     .draw-mode-box {
       display: grid;
@@ -250,8 +406,6 @@
       font-weight: 600;
     }
 
-    .trend-info strong { font-weight: 800; }
-
     .btn-generate {
       width: 100%;
       padding: 16px;
@@ -259,17 +413,18 @@
       border-radius: 16px;
       background: var(--primary);
       color: #fff;
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
-      transition: transform 0.1s, opacity 0.2s;
       margin-bottom: 12px;
     }
 
-    .btn-generate:active { transform: scale(0.98); }
+    .btn-generate:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
 
-    /* 커버링 핵심 압축군 요약 배지 */
     .wheel-summary {
       display: none;
       background: #f8fafc;
@@ -285,33 +440,19 @@
     .wheel-summary.show { display: block; }
     .wheel-summary strong { color: var(--primary); }
 
-    /* 대기 화면 (초기 번호 숨김) */
+    /* 대기 화면 */
     .waiting-box {
       background: #f8fafc;
       border: 2px dashed #cbd5e1;
       border-radius: 16px;
-      padding: 34px 16px;
+      padding: 30px 16px;
       text-align: center;
       margin-bottom: 16px;
     }
 
-    .waiting-icon {
-      font-size: 36px;
-      margin-bottom: 10px;
-    }
-
-    .waiting-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: #334155;
-      margin-bottom: 6px;
-    }
-
-    .waiting-desc {
-      font-size: 12.5px;
-      color: #64748b;
-      line-height: 1.5;
-    }
+    .waiting-icon { font-size: 34px; margin-bottom: 8px; }
+    .waiting-title { font-size: 15px; font-weight: 800; color: #334155; margin-bottom: 6px; }
+    .waiting-desc { font-size: 12.5px; color: #64748b; line-height: 1.5; }
 
     .result-box {
       display: flex;
@@ -364,18 +505,8 @@
       flex-shrink: 0;
     }
 
-    .plus {
-      font-size: 12px;
-      font-weight: 800;
-      color: #94a3b8;
-      margin: 0 1px;
-      flex-shrink: 0;
-    }
-
-    .ball.bonus {
-      outline: 2px dashed #cbd5e1;
-      outline-offset: 1px;
-    }
+    .plus { font-size: 12px; font-weight: 800; color: #94a3b8; margin: 0 1px; flex-shrink: 0; }
+    .ball.bonus { outline: 2px dashed #cbd5e1; outline-offset: 1px; }
 
     .copy-one-btn {
       border: 1px solid #e2e8f0;
@@ -392,8 +523,6 @@
       flex-shrink: 0;
     }
 
-    .copy-one-btn:active { background: #e2e8f0; }
-
     @keyframes popIn {
       0% { transform: scale(0.4); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
@@ -405,12 +534,7 @@
       .ball { width: 36px; height: 36px; font-size: 14px; }
     }
 
-    .action-row {
-      display: none;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-
+    .action-row { display: none; gap: 8px; margin-bottom: 18px; }
     .action-row.show { display: flex; }
 
     .btn-sub {
@@ -424,8 +548,6 @@
       font-weight: 700;
       cursor: pointer;
     }
-
-    .btn-sub:active { background: #f1f5f9; }
 
     /* 고정수 / 제외수 설정 */
     .filter-panel {
@@ -458,11 +580,7 @@
 
     .filter-body.open { display: block; }
 
-    .mode-tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
+    .mode-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
 
     .mode-tab {
       flex: 1;
@@ -476,17 +594,8 @@
       cursor: pointer;
     }
 
-    .mode-tab.active-fixed {
-      background: #dbeafe;
-      border-color: #3b82f6;
-      color: #1d4ed8;
-    }
-
-    .mode-tab.active-excluded {
-      background: #fee2e2;
-      border-color: #ef4444;
-      color: #b91c1c;
-    }
+    .mode-tab.active-fixed { background: #dbeafe; border-color: #3b82f6; color: #1d4ed8; }
+    .mode-tab.active-excluded { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
 
     .num-grid {
       display: grid;
@@ -509,18 +618,8 @@
       justify-content: center;
     }
 
-    .num-cell.is-fixed {
-      background: #2563eb;
-      border-color: #2563eb;
-      color: #fff;
-    }
-
-    .num-cell.is-excluded {
-      background: #ef4444;
-      border-color: #ef4444;
-      color: #fff;
-      text-decoration: line-through;
-    }
+    .num-cell.is-fixed { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .num-cell.is-excluded { background: #ef4444; border-color: #ef4444; color: #fff; text-decoration: line-through; }
 
     .filter-footer {
       display: flex;
@@ -542,10 +641,7 @@
     }
 
     /* 최근 기록 */
-    .history-section {
-      border-top: 1px solid #e2e8f0;
-      padding-top: 16px;
-    }
+    .history-section { border-top: 1px solid #e2e8f0; padding-top: 16px; }
 
     .history-head {
       display: flex;
@@ -565,11 +661,7 @@
       cursor: pointer;
     }
 
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .history-list { display: flex; flex-direction: column; gap: 10px; }
 
     .history-item {
       background: #f8fafc;
@@ -606,12 +698,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
-    .empty-history {
-      text-align: center;
-      font-size: 12px;
-      color: #94a3b8;
-      padding: 14px 0;
-    }
+    .empty-history { text-align: center; font-size: 12px; color: #94a3b8; padding: 14px 0; }
 
     /* 토스트 메시지 */
     .toast {
@@ -632,10 +719,7 @@
       white-space: nowrap;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
@@ -670,9 +754,43 @@
     </div>
 
     <div class="header">
-      <h1>로또 6/45 스마트 생성기</h1>
-      <p>crypto 암호화 난수 + 2·3등 집중 커버링 시스템 적용</p>
+      <h1>로또 6/45 AI 실시간 통신 생성기</h1>
+      <p>Gemini API 실시간 연결 + 암호화 난수 커버링 시스템</p>
     </div>
+
+    <!-- Gemini 실시간 통신 / 대화 모듈 -->
+    <section class="ai-link-panel">
+      <div class="ai-link-top">
+        <span class="ai-status-badge" id="ai-status-badge">
+          <span class="status-dot"></span>
+          <span id="ai-status-text">로컬 단독 모드 (API 미연결)</span>
+        </span>
+        <button type="button" class="btn-api-toggle" id="btn-api-toggle">🔑 Gemini API 연결</button>
+      </div>
+
+      <div class="api-key-box" id="api-key-box">
+        <div class="api-key-row">
+          <input type="password" id="api-key-input" class="api-key-input" placeholder="AIza... 형태의 Gemini API 키 입력">
+          <button type="button" class="btn-save-key" id="btn-save-key">저장/연결</button>
+        </div>
+        <div class="api-help">
+          Google AI Studio에서 발급한 Gemini API 키를 입력하면 이 앱이 <strong>실시간으로 Gemini와 통신</strong>하며 대화 조건(고정수·제외수·전략)을 자동 반영해 번호를 뽑습니다. (키는 현재 기기 브라우저에만 저장됩니다.)
+        </div>
+      </div>
+
+      <div class="chat-request-box">
+        <input type="text" id="chat-input" class="chat-input" placeholder="예: 7번 꼭 넣고 10번대는 빼서 2·3등 노려줘">
+        <button type="button" class="btn-ask-ai" id="btn-ask-ai">💬 대화/반영</button>
+      </div>
+
+      <div class="ai-dialogue-box" id="ai-dialogue-box">
+        <div class="ai-dialogue-title">
+          <span>🤖 Gemini 실시간 응답</span>
+          <span id="ai-applied-tag"></span>
+        </div>
+        <div id="ai-dialogue-text"></div>
+      </div>
+    </section>
 
     <!-- 추첨 모드 선택 -->
     <div class="draw-mode-box">
@@ -682,7 +800,7 @@
     </div>
 
     <div class="trend-info" id="trend-info">
-      🎯 <strong>11수 압축 휠링(Covering) + 비인기 필터:</strong> 먼저 핵심 후보 11개를 32~45번 비중 강화·OMR 패턴 배제 규칙으로 선별한 뒤, 5게임에 겹침을 최소화해 골고루 배치합니다. 후보군 안에 당첨번호가 들어오면 <strong>2·3·4등 동시 적중률</strong>을 극대화하는 구조입니다.
+      🎯 <strong>11수 압축 휠링(Covering) + 비인기 필터:</strong> 핵심 후보 11개를 32~45번 비중 강화·OMR 패턴 배제 규칙으로 선별한 뒤, 5게임에 겹침을 최소화해 배치합니다. Gemini 연결 시 대화 내용까지 반영해 후보군을 조율합니다.
     </div>
 
     <button type="button" class="btn-generate" id="btn-generate">🚀 시작하기 (5게임 번호 생성)</button>
@@ -732,12 +850,12 @@
     const SITE_PASSWORD = "78963";
     // ==========================================
 
-    const AUTH_KEY = "lotto_private_auth_v4";
-    const HISTORY_KEY = "lotto_private_history_v4";
-    const THEME_KEY = "lotto_private_theme_v4";
+    const AUTH_KEY = "lotto_private_auth_v5";
+    const HISTORY_KEY = "lotto_private_history_v5";
+    const THEME_KEY = "lotto_private_theme_v5";
+    const API_KEY_STORAGE = "lotto_gemini_api_key_v1";
     const LABELS = ["A", "B", "C", "D", "E"];
 
-    // 1238회 ~ 1252회 (최근 15회차) 번호별 출현 횟수
     const RECENT_FREQ = {
       1:2, 2:3, 3:0, 4:2, 5:2, 6:0, 7:1, 8:1, 9:2, 10:1,
       11:3, 12:0, 13:5, 14:2, 15:0, 16:5, 17:0, 18:6, 19:3, 20:1,
@@ -753,7 +871,6 @@
       if (window.crypto && window.crypto.getRandomValues) {
         const arr = new Uint32Array(2);
         window.crypto.getRandomValues(arr);
-        // 53비트 정밀도 균일 실수 [0, 1) 생성 (모듈로 편향 제거)
         const high = arr[0] >>> 5;
         const low = arr[1] >>> 6;
         return (high * 67108864 + low) / 9007199254740992;
@@ -800,8 +917,9 @@
     let currentGames = [];
     let fixedNums = new Set();
     let excludedNums = new Set();
+    let preferredNums = new Set(); // AI 대화로 추천/선호 지정된 숫자
     let selectMode = "fixed";
-    let drawMode = "wheel"; // 'wheel' | 'trend' | 'random'
+    let drawMode = "wheel";
     let toastTimer = null;
 
     const lockScreen = document.getElementById("lock-screen");
@@ -816,6 +934,19 @@
 
     const btnThemeBlue = document.getElementById("btn-theme-blue");
     const btnThemeCrimson = document.getElementById("btn-theme-crimson");
+
+    const aiStatusBadge = document.getElementById("ai-status-badge");
+    const aiStatusText = document.getElementById("ai-status-text");
+    const btnApiToggle = document.getElementById("btn-api-toggle");
+    const apiKeyBox = document.getElementById("api-key-box");
+    const apiKeyInput = document.getElementById("api-key-input");
+    const btnSaveKey = document.getElementById("btn-save-key");
+    const chatInput = document.getElementById("chat-input");
+    const btnAskAi = document.getElementById("btn-ask-ai");
+    const aiDialogueBox = document.getElementById("ai-dialogue-box");
+    const aiAppliedTag = document.getElementById("ai-applied-tag");
+    const aiDialogueText = document.getElementById("ai-dialogue-text");
+
     const modeWheelBtn = document.getElementById("mode-wheel");
     const modeTrendBtn = document.getElementById("mode-trend");
     const modeRandomBtn = document.getElementById("mode-random");
@@ -880,6 +1011,215 @@
       document.body.removeChild(ta);
     }
 
+    // ==========================================
+    // 2. Gemini API 실시간 통신 및 대화 반영 모듈
+    // ==========================================
+    function refreshApiStatus() {
+      const savedKey = storage.get(API_KEY_STORAGE);
+      if (savedKey && savedKey.trim().length > 10) {
+        aiStatusBadge.classList.add("connected");
+        aiStatusText.textContent = "Gemini 실시간 통신 연결됨";
+        btnApiToggle.textContent = "🔑 API 키 관리";
+        apiKeyInput.value = savedKey;
+      } else {
+        aiStatusBadge.classList.remove("connected");
+        aiStatusText.textContent = "로컬 대화 규칙 모드 (API 미입력)";
+        btnApiToggle.textContent = "🔑 Gemini API 연결";
+      }
+    }
+
+    btnApiToggle.addEventListener("click", () => {
+      apiKeyBox.classList.toggle("open");
+    });
+
+    btnSaveKey.addEventListener("click", () => {
+      const val = apiKeyInput.value.trim();
+      if (!val) {
+        storage.remove(API_KEY_STORAGE);
+        refreshApiStatus();
+        showToast("API 키를 해제했습니다.");
+        return;
+      }
+      storage.set(API_KEY_STORAGE, val);
+      refreshApiStatus();
+      apiKeyBox.classList.remove("open");
+      showToast("Gemini API 키가 연결되었습니다!");
+    });
+
+    // API 키가 없을 때도 기본 한국어 지시를 해석하는 로컬 대화 파서
+    function parsePromptLocally(promptText) {
+      const addedFixed = [];
+      const addedExcluded = [];
+      let detectedMode = null;
+
+      if (/무작위|랜덤/.test(promptText)) detectedMode = "random";
+      else if (/추세|빈출/.test(promptText)) detectedMode = "trend";
+      else if (/커버|휠링|2등|3등/.test(promptText)) detectedMode = "wheel";
+
+      // "10번대 제외", "30번대 빼" 등 구간 제외 처리
+      const decadeMatches = [...promptText.matchAll(/(\d)0번대\s*(제외|빼|제거)/g)];
+      for (const m of decadeMatches) {
+        const d = Number(m[1]);
+        const start = d === 0 ? 1 : d * 10;
+        const end = d === 0 ? 9 : Math.min(45, d * 10 + 9);
+        for (let n = start; n <= end; n++) addedExcluded.push(n);
+      }
+
+      // "7번 꼭 넣", "12, 25 포함/고정"
+      const includeMatches = [...promptText.matchAll(/([0-9,\s]+)(?:번)?\s*(?:꼭\s*)?(?:넣|포함|고정)/g)];
+      for (const m of includeMatches) {
+        const nums = m[1].match(/\d+/g) || [];
+        nums.forEach(s => {
+          const n = Number(s);
+          if (n >= 1 && n <= 45) addedFixed.push(n);
+        });
+      }
+
+      // "8번 빼", "14, 21 제외"
+      const excludeMatches = [...promptText.matchAll(/([0-9,\s]+)(?:번)?\s*(?:제외|빼|제거)/g)];
+      for (const m of excludeMatches) {
+        const nums = m[1].match(/\d+/g) || [];
+        nums.forEach(s => {
+          const n = Number(s);
+          if (n >= 1 && n <= 45) addedExcluded.push(n);
+        });
+      }
+
+      return {
+        mode: detectedMode,
+        fixed: [...new Set(addedFixed)].slice(0, 5),
+        excluded: [...new Set(addedExcluded)],
+        preferred: [],
+        reply: "요청하신 문장에서 번호 조건을 바로 추출해 고정수·제외수와 추첨 모드에 반영했습니다. (상단 'Gemini API 연결'에 키를 넣으시면 Gemini AI가 직접 문맥을 분석해 답변합니다.)"
+      };
+    }
+
+    async function communicateWithGemini(userMessage, includeHistorySummary = false) {
+      const apiKey = (storage.get(API_KEY_STORAGE) || "").trim();
+      if (!apiKey) {
+        return parsePromptLocally(userMessage);
+      }
+
+      const systemInstruction = [
+        "너는 '로또 6/45 AI 실시간 통신 생성기' 웹앱 내부에서 실시간으로 대화하며 번호 생성 조건을 조율하는 AI 어시스턴트다.",
+        "사용자의 요청과 현재 설정 상태를 읽고, 반드시 아래 JSON 형식으로만 응답하라 (마크다운 코드블록 없이 순수 JSON만 출력).",
+        "{",
+        '  "reply": "사용자에게 건네는 친절하고 명확한 한국어 답변 (2~3문장, 번호 선택 이유와 전략 설명)",',
+        '  "mode": "wheel" | "trend" | "random" | null,',
+        '  "fixed": [1~45 사이 고정수 배열, 최대 5개, 변경 없으면 현재 값 유지],',
+        '  "excluded": [1~45 사이 제외수 배열, 최대 35개, 변경 없으면 현재 값 유지],',
+        '  "preferred": [1~45 사이 가중치 우대 후보 번호 배열, 0~8개]',
+        "}",
+        "주의: fixed와 excluded에 같은 숫자가 동시에 들어가면 안 된다."
+      ].join("
+");
+
+      const contextPayload = {
+        userMessage,
+        currentState: {
+          mode: drawMode,
+          fixed: [...fixedNums],
+          excluded: [...excludedNums],
+          lastGames: includeHistorySummary ? currentGames : undefined
+        }
+      };
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents: [{ role: "user", parts: [{ text: JSON.stringify(contextPayload) }] }],
+          generationConfig: {
+            temperature: 0.7,
+            responseMimeType: "application/json"
+          }
+        })
+      });
+
+      if (!res.ok) {
+        throw new Error(`API 오류 (${res.status})`);
+      }
+
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+      return JSON.parse(rawText);
+    }
+
+    function applyAiDirective(directive) {
+      if (!directive) return;
+
+      if (directive.mode && ["wheel", "trend", "random"].includes(directive.mode)) {
+        setDrawMode(directive.mode);
+      }
+
+      if (Array.isArray(directive.fixed)) {
+        fixedNums.clear();
+        directive.fixed
+          .map(Number)
+          .filter(n => n >= 1 && n <= 45)
+          .slice(0, 5)
+          .forEach(n => {
+            excludedNums.delete(n);
+            fixedNums.add(n);
+          });
+      }
+
+      if (Array.isArray(directive.excluded)) {
+        excludedNums.clear();
+        directive.excluded
+          .map(Number)
+          .filter(n => n >= 1 && n <= 45 && !fixedNums.has(n))
+          .slice(0, 35)
+          .forEach(n => excludedNums.add(n));
+      }
+
+      if (Array.isArray(directive.preferred)) {
+        preferredNums = new Set(
+          directive.preferred
+            .map(Number)
+            .filter(n => n >= 1 && n <= 45 && !excludedNums.has(n))
+        );
+      }
+
+      renderNumGrid();
+      updateFilterSummary();
+
+      aiDialogueBox.classList.add("show");
+      aiAppliedTag.textContent = `고정 ${fixedNums.size} · 제외 ${excludedNums.size} 반영됨`;
+      aiDialogueText.textContent = directive.reply || "요청하신 조건을 반영했습니다.";
+    }
+
+    async function handleChatSend() {
+      const msg = chatInput.value.trim();
+      if (!msg) {
+        showToast("AI에게 전달할 조건이나 질문을 입력해 주세요.");
+        return;
+      }
+
+      btnAskAi.disabled = true;
+      btnAskAi.textContent = "통신 중...";
+      try {
+        const directive = await communicateWithGemini(msg, true);
+        applyAiDirective(directive);
+        chatInput.value = "";
+        generateFiveGames(true);
+      } catch (err) {
+        aiDialogueBox.classList.add("show");
+        aiAppliedTag.textContent = "통신 오류";
+        aiDialogueText.textContent = `Gemini 서버와 통신 중 문제가 발생했습니다 (${err.message}). API 키를 확인해 주세요.`;
+      } finally {
+        btnAskAi.disabled = false;
+        btnAskAi.textContent = "💬 대화/반영";
+      }
+    }
+
+    btnAskAi.addEventListener("click", handleChatSend);
+    chatInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleChatSend();
+    });
+
     function applyTheme(theme) {
       if (theme === "crimson") {
         document.body.classList.add("theme-crimson");
@@ -904,10 +1244,10 @@
 
       if (mode === "wheel") {
         trendInfo.style.display = "block";
-        trendInfo.innerHTML = `🎯 <strong>11수 압축 휠링(Covering) + 비인기 필터:</strong> 먼저 핵심 후보 11개를 32~45번 비중 강화·OMR 패턴 배제 규칙으로 선별한 뒤, 5게임에 겹침을 최소화해 골고루 배치합니다. 후보군 안에 당첨번호가 들어오면 <strong>2·3·4등 동시 적중률</strong>을 극대화하는 구조입니다.`;
+        trendInfo.innerHTML = `🎯 <strong>11수 압축 휠링(Covering) + 비인기 필터:</strong> 핵심 후보 11개를 32~45번 비중 강화·OMR 패턴 배제 규칙으로 선별한 뒤, 5게임에 겹침을 최소화해 배치합니다. Gemini 연결 시 대화 내용까지 반영해 후보군을 조율합니다.`;
       } else if (mode === "trend") {
         trendInfo.style.display = "block";
-        trendInfo.innerHTML = `📊 <strong>1238~1252회 추세 반영 중:</strong> 최근 빈출 번호(18·16·13·23·28·38·42 등) 가중치 + 총합(102~177)·홀짝·고저 균형 필터를 각 게임에 독립 적용합니다.`;
+        trendInfo.innerHTML = `📊 <strong>1238~1252회 추세 반영 중:</strong> 최근 빈출 번호(18·16·13·23·28·38·42 등) 가중치 + 총합(105~178)·홀짝·고저 균형 필터를 각 게임에 적용합니다.`;
         wheelSummary.classList.remove("show");
       } else {
         trendInfo.style.display = "block";
@@ -929,7 +1269,7 @@
         <div class="waiting-box">
           <div class="waiting-icon">🍀</div>
           <div class="waiting-title">번호 생성 준비 완료</div>
-          <div class="waiting-desc">위의 <strong>시작하기</strong> 버튼을 누르면<br>5게임 번호가 생성됩니다.</div>
+          <div class="waiting-desc">위 대화창에 원하는 조건을 입력하거나<br><strong>시작하기</strong> 버튼을 누르면 번호가 생성됩니다.</div>
         </div>
       `;
     }
@@ -937,6 +1277,7 @@
     function openApp() {
       lockScreen.style.display = "none";
       appCard.style.display = "block";
+      refreshApiStatus();
       renderWaitingScreen();
       renderHistory();
     }
@@ -1054,14 +1395,12 @@
     btnResetFilter.addEventListener("click", () => {
       fixedNums.clear();
       excludedNums.clear();
+      preferredNums.clear();
       renderNumGrid();
       updateFilterSummary();
-      showToast("고정수·제외수 설정을 초기화했습니다.");
+      showToast("고정수·제외수·AI 추천 가중치를 초기화했습니다.");
     });
 
-    // ==========================================
-    // 2. 가중치 비복원 추출 (crypto 기반)
-    // ==========================================
     function weightedSample(pool, count, weightFn) {
       const candidates = pool.map(n => ({
         num: n,
@@ -1086,9 +1425,6 @@
       return picked;
     }
 
-    // ==========================================
-    // 3. 조합 품질 및 비인기 패턴 필터
-    // ==========================================
     function passesTrendFilter(nums) {
       const sum = nums.reduce((a, b) => a + b, 0);
       if (sum < 105 || sum > 178) return false;
@@ -1099,7 +1435,6 @@
       const lowCount = nums.filter(n => n <= 22).length;
       if (lowCount < 2 || lowCount > 4) return false;
 
-      // 3연속 숫자 배제
       let consecRun = 1;
       for (let i = 1; i < nums.length; i++) {
         if (nums[i] === nums[i - 1] + 1) {
@@ -1110,7 +1445,6 @@
         }
       }
 
-      // 10단위 구간 4개 이상 쏠림 방지
       const bands = [0, 0, 0, 0, 0];
       for (const n of nums) {
         const idx = Math.min(Math.floor((n - 1) / 10), 4);
@@ -1124,11 +1458,9 @@
     function passesSmartAntiCrowdFilter(nums) {
       if (!passesTrendFilter(nums)) return false;
 
-      // 1) 생일 편중(1~31) 회피: 32~45번 고번호가 최소 2개 이상 포함되도록 유도
       const highCount = nums.filter(n => n >= 32).length;
       if (highCount < 2) return false;
 
-      // 2) OMR 용지(7열 x 7행) 가로줄/세로줄 3개 이상 일렬 마킹 배제
       const rowCounts = [0, 0, 0, 0, 0, 0, 0];
       const colCounts = [0, 0, 0, 0, 0, 0, 0];
       for (const n of nums) {
@@ -1139,7 +1471,6 @@
         if (rowCounts[r] >= 3 || colCounts[c] >= 3) return false;
       }
 
-      // 3) 같은 끝수(일의 자리) 3개 이상 중복 배제 (예: 3, 13, 23)
       const lastDigits = new Array(10).fill(0);
       for (const n of nums) {
         const d = n % 10;
@@ -1150,9 +1481,6 @@
       return true;
     }
 
-    // ==========================================
-    // 4. [핵심] 2·3등 집중 커버링(Wheeling) 5게임 생성기
-    // ==========================================
     function generateWheelFiveGames() {
       const pool = [];
       for (let i = 1; i <= 45; i++) {
@@ -1163,20 +1491,16 @@
 
       const fixedArr = [...fixedNums].sort((a, b) => a - b);
       const needFromPool = 6 - fixedArr.length;
-
-      // 고정수를 제외한 추가 핵심 후보 수 결정 (전체 핵심군 11~12수 구성)
       const targetExtraPoolSize = Math.min(pool.length, Math.max(needFromPool + 4, 11 - fixedArr.length));
 
-      // 비인기 고번호(32~45) 가중치 + 최근 출현 균형 가중치로 핵심 압축군 선별
       const coreExtra = weightedSample(pool, targetExtraPoolSize, (n) => {
         const antiBirthdayBonus = n >= 32 ? 1.45 : 1.0;
         const recentBonus = 1 + (RECENT_FREQ[n] || 0) * 0.25;
-        return antiBirthdayBonus * recentBonus;
+        const aiPrefBonus = preferredNums.has(n) ? 1.8 : 1.0;
+        return antiBirthdayBonus * recentBonus * aiPrefBonus;
       }).sort((a, b) => a - b);
 
       const coreAll = [...fixedArr, ...coreExtra].sort((a, b) => a - b);
-
-      // 후보 조합 다수 생성 후, "서로 겹침(쌍·삼중쌍)을 최소화하면서 전체 핵심군을 균등 커버"하는 5게임 선택
       const candidateGames = [];
       const seen = new Set();
 
@@ -1186,7 +1510,6 @@
         const key = picked.join(",");
         if (seen.has(key)) continue;
 
-        // 고정수 제약이 심한 경우를 대비해 전반부(250회)는 엄격 필터, 후반부는 완화 필터 적용
         const ok = attempt < 250
           ? passesSmartAntiCrowdFilter(picked)
           : passesTrendFilter(picked);
@@ -1198,7 +1521,6 @@
         }
       }
 
-      // 만약 고정수 조합이 극단적이어서 후보가 5개 미만이면 기본 무작위 보충
       while (candidateGames.length < 5) {
         const shuffled = secureShuffle(coreExtra);
         const picked = [...fixedArr, ...shuffled.slice(0, needFromPool)].sort((a, b) => a - b);
@@ -1213,9 +1535,6 @@
         }
       }
 
-      // 그리디 커버링(Greedy Covering) 선택:
-      // 1) 핵심 후보 숫자(coreExtra)가 5게임 전체에 골고루 등장하도록(출현 편차 최소화)
-      // 2) 게임 간 3개 이상 중복되는 조합을 억제하여 2·3등 적중 커버리지 극대화
       const selected = [candidateGames[0]];
       const usageCount = new Map();
       coreExtra.forEach(n => usageCount.set(n, 0));
@@ -1231,7 +1550,6 @@
           const cand = candidateGames[i];
           if (selected.some(s => s.join(",") === cand.join(","))) continue;
 
-          // 아직 덜 쓰인 핵심 번호를 포함할수록 높은 점수
           let coverageGain = 0;
           for (const n of cand) {
             if (usageCount.has(n)) {
@@ -1240,7 +1558,6 @@
             }
           }
 
-          // 기존 선택된 게임과 너무 많이 겹치면 감점 (3수 이상 중복 억제)
           let overlapPenalty = 0;
           for (const prev of selected) {
             const common = cand.filter(x => prev.includes(x)).length;
@@ -1263,7 +1580,6 @@
         });
       }
 
-      // 각 게임에 본번호와 겹치지 않는 보너스 번호 부여
       const gamesWithBonus = selected.map(mainNums => {
         const bonusPool = pool.filter(n => !mainNums.includes(n));
         const bonus = bonusPool[secureRandomInt(bonusPool.length)];
@@ -1287,7 +1603,7 @@
       const needMain = 6 - fixedNums.size;
 
       if (drawMode === "trend") {
-        const weightFn = (n) => 1 + (RECENT_FREQ[n] || 0) * 0.45;
+        const weightFn = (n) => (1 + (RECENT_FREQ[n] || 0) * 0.45) * (preferredNums.has(n) ? 1.8 : 1.0);
         for (let attempt = 0; attempt < 150; attempt++) {
           const drawn = weightedSample(pool, needMain + 1, weightFn);
           const mainNumbers = [...fixedNums, ...drawn.slice(0, needMain)].sort((a, b) => a - b);
@@ -1302,13 +1618,12 @@
         };
       }
 
-      // 완전 무작위 모드 (crypto 기반 Fisher-Yates 셔플)
       const shuffled = secureShuffle(pool);
       const mainNumbers = [...fixedNums, ...shuffled.slice(0, needMain)].sort((a, b) => a - b);
       return { numbers: mainNumbers, bonus: shuffled[needMain] };
     }
 
-    function generateFiveGames() {
+    async function generateFiveGames(skipAiBriefing = false) {
       const remainingCount = 45 - excludedNums.size;
       if (remainingCount < 7) {
         showToast("제외수가 너무 많아 번호를 뽑을 수 없습니다.");
@@ -1367,9 +1682,28 @@
       });
 
       saveHistory(currentGames);
+
+      // Gemini API가 연결되어 있고 사용자가 직접 버튼을 누른 경우, 생성된 5게임에 대한 실시간 브리핑 요청
+      const apiKey = (storage.get(API_KEY_STORAGE) || "").trim();
+      if (apiKey && !skipAiBriefing) {
+        try {
+          aiDialogueBox.classList.add("show");
+          aiAppliedTag.textContent = "분석 중...";
+          aiDialogueText.textContent = "방금 뽑힌 5게임 조합을 Gemini가 실시간으로 검토하고 있습니다...";
+          const review = await communicateWithGemini(
+            "방금 생성된 lastGames 5게임의 구간 균형과 2·3등 커버링 관점의 특징을 2문장으로 짧게 브리핑해 줘. fixed와 excluded는 기존 상태를 그대로 유지해.",
+            true
+          );
+          aiAppliedTag.textContent = "실시간 브리핑 완료";
+          aiDialogueText.textContent = review.reply || "조합 생성이 완료되었습니다.";
+        } catch (e) {
+          aiAppliedTag.textContent = "브리핑 생략";
+          aiDialogueText.textContent = "번호 생성은 완료되었으나 AI 브리핑 응답을 불러오지 못했습니다.";
+        }
+      }
     }
 
-    btnGenerate.addEventListener("click", generateFiveGames);
+    btnGenerate.addEventListener("click", () => generateFiveGames(false));
 
     btnCopyAll.addEventListener("click", () => {
       if (!currentGames.length) return;
